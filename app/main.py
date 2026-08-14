@@ -22,7 +22,7 @@ def _migrate() -> None:
                 conn.execute(
                     text(
                         "ALTER TABLE plugins "
-                        "ADD COLUMN is_pinned BOOLEAN NOT NULL DEFAULT 0"
+                        "ADD COLUMN is_pinned BOOLEAN NOT NULL DEFAULT FALSE"
                     )
                 )
 
@@ -57,7 +57,12 @@ def _ensure_admin() -> None:
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     Base.metadata.create_all(bind=engine)
-    _migrate()
+    try:
+        _migrate()
+    except Exception:
+        import logging
+
+        logging.getLogger("uvicorn.error").exception("Migration failed")
     _ensure_admin()
     yield
 
