@@ -19,8 +19,8 @@ html[data-theme="dark"] {
   --accent-soft: rgba(227, 53, 46, 0.12);
   --paid: #E3352E;
   --paid-soft: rgba(227, 53, 46, 0.14);
-  --free: #3DDC84;
-  --free-soft: rgba(61, 220, 132, 0.12);
+  --free: #E3352E;
+  --free-soft: rgba(227, 53, 46, 0.12);
   --shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
   --glow: 0 0 0 1px var(--accent-soft);
 }
@@ -38,8 +38,8 @@ html[data-theme="light"] {
   --accent-soft: rgba(227, 53, 46, 0.1);
   --paid: #E3352E;
   --paid-soft: rgba(227, 53, 46, 0.1);
-  --free: #0FA36B;
-  --free-soft: rgba(15, 163, 107, 0.1);
+  --free: #E3352E;
+  --free-soft: rgba(227, 53, 46, 0.1);
   --shadow: 0 4px 16px rgba(0, 0, 0, 0.07);
   --glow: 0 0 0 1px var(--accent-soft);
 }

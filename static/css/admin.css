@@ -1,4 +1,8 @@
-.admin-body { background: var(--bg); }
+.admin-body {
+  --free: #3DDC84;
+  --free-soft: rgba(61, 220, 132, 0.12);
+  background: var(--bg);
+}
 
 .admin-nav {
   position: sticky;
