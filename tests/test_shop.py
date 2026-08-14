@@ -121,3 +121,21 @@ def test_plugin_page_visible(client):
     r = client.get(f"/plugin/{pid}")
     assert r.status_code == 200
     assert "Cool Plugin" in r.text
+
+
+def test_pinned_plugins_sort_first(client):
+    db = SessionLocal()
+    older = make_plugin(title="Pinned Plugin", free=True)
+    newer = make_plugin(title="Fresh Plugin", free=True)
+    plugin = db.get(Plugin, older)
+    plugin.is_pinned = True
+    db.commit()
+    db.close()
+
+    r = client.get("/catalog")
+    assert r.status_code == 200
+    assert r.text.index("Pinned Plugin") < r.text.index("Fresh Plugin")
+
+    r = client.get("/")
+    assert r.status_code == 200
+    assert r.text.index("Pinned Plugin") < r.text.index("Fresh Plugin")

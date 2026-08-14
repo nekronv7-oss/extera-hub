@@ -5,11 +5,26 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from sqlalchemy import inspect, text
 
 from .auth import RedirectException, hash_password
 from .database import Base, SessionLocal, engine
 from .models import AdminUser
 from .routers import admin, download, public
+
+
+def _migrate() -> None:
+    inspector = inspect(engine)
+    if "plugins" in inspector.get_table_names():
+        columns = {c["name"] for c in inspector.get_columns("plugins")}
+        if "is_pinned" not in columns:
+            with engine.begin() as conn:
+                conn.execute(
+                    text(
+                        "ALTER TABLE plugins "
+                        "ADD COLUMN is_pinned BOOLEAN NOT NULL DEFAULT 0"
+                    )
+                )
 
 
 def _ensure_admin() -> None:
@@ -42,6 +57,7 @@ def _ensure_admin() -> None:
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     Base.metadata.create_all(bind=engine)
+    _migrate()
     _ensure_admin()
     yield
 

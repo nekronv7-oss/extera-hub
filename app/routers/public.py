@@ -15,7 +15,7 @@ def index(request: Request, db: Session = Depends(get_db)):
     latest = (
         db.query(Plugin)
         .filter(Plugin.visible.is_(True))
-        .order_by(Plugin.created_at.desc())
+        .order_by(Plugin.is_pinned.desc(), Plugin.created_at.desc())
         .limit(6)
         .all()
     )
@@ -31,7 +31,7 @@ def catalog(request: Request, db: Session = Depends(get_db)):
     plugins = (
         db.query(Plugin)
         .filter(Plugin.visible.is_(True))
-        .order_by(Plugin.created_at.desc())
+        .order_by(Plugin.is_pinned.desc(), Plugin.created_at.desc())
         .all()
     )
     ctx = build_context(request, db, settings, plugins=plugins, active_cat=None)
@@ -54,7 +54,7 @@ def catalog_by_category(
     plugins = (
         db.query(Plugin)
         .filter(Plugin.visible.is_(True), Plugin.category_id == cat.id)
-        .order_by(Plugin.created_at.desc())
+        .order_by(Plugin.is_pinned.desc(), Plugin.created_at.desc())
         .all()
     )
     ctx = build_context(

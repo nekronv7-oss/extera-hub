@@ -232,7 +232,11 @@ def category_delete(
 def plugins(
     request: Request, db: Session = Depends(get_db), _=Depends(require_admin)
 ):
-    rows = db.query(Plugin).order_by(Plugin.created_at.desc()).all()
+    rows = (
+        db.query(Plugin)
+        .order_by(Plugin.is_pinned.desc(), Plugin.created_at.desc())
+        .all()
+    )
     return request.app.state.templates.TemplateResponse(
         request, "admin/plugins.html", admin_context(request, db, plugins=rows)
     )
@@ -400,6 +404,20 @@ def plugin_toggle(
     if plugin is None:
         return redirect(err="not_found", url="/admin/plugins")
     plugin.visible = not plugin.visible
+    db.commit()
+    return redirect(msg="plugin_updated", url="/admin/plugins")
+
+
+@router.post("/plugins/{plugin_id}/pin")
+def plugin_pin(
+    plugin_id: int,
+    db: Session = Depends(get_db),
+    _=Depends(require_admin),
+):
+    plugin = db.get(Plugin, plugin_id)
+    if plugin is None:
+        return redirect(err="not_found", url="/admin/plugins")
+    plugin.is_pinned = not plugin.is_pinned
     db.commit()
     return redirect(msg="plugin_updated", url="/admin/plugins")
 

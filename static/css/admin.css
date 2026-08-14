@@ -201,6 +201,7 @@ table.admin-table { width: 100%; border-collapse: collapse; font-size: 14px; }
   position: relative;
 }
 .icon-btn:hover { color: var(--text); border-color: var(--accent); }
+.icon-btn.is-active { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
 
 .icon-btn[data-tip]::before,
 .icon-btn[data-tip]::after {

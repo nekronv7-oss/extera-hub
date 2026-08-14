@@ -51,6 +51,15 @@
                         <a href="/admin/plugins/{{ p.id }}/keys" class="icon-btn" data-tip="{{ ui.tt_keys }}">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>
                         </a>
+                        <form method="post" action="/admin/plugins/{{ p.id }}/pin" class="inline-form">
+                            <button type="submit" class="icon-btn {{ 'is-active' if p.is_pinned }}" data-tip="{{ ui.tt_unpin if p.is_pinned else ui.tt_pin }}">
+                                {% if p.is_pinned %}
+                                <svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1z"/></svg>
+                                {% else %}
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1z"/></svg>
+                                {% endif %}
+                            </button>
+                        </form>
                         <form method="post" action="/admin/plugins/{{ p.id }}/toggle" class="inline-form">
                             <button type="submit" class="icon-btn" data-tip="{{ ui.tt_hide if p.visible else ui.tt_show }}">
                                 {% if p.visible %}

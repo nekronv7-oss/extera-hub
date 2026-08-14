@@ -51,6 +51,7 @@ class Plugin(Base):
     file_name: Mapped[str] = mapped_column(String(255), default="")
     file_size: Mapped[int] = mapped_column(BigInteger, default=0)
     is_protected: Mapped[bool] = mapped_column(Boolean, default=False)
+    is_pinned: Mapped[bool] = mapped_column(Boolean, default=False)
     download_count: Mapped[int] = mapped_column(Integer, default=0)
     visible: Mapped[bool] = mapped_column(Boolean, default=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
