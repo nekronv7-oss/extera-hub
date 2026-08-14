@@ -1,0 +1,89 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}{{ ui['keys'] }} — {{ ui.plugins }}{% endblock %}
+
+{% block content %}
+<div style="display: flex; align-items: center; gap: 14px; margin-bottom: 20px;">
+    <a href="/admin/plugins" class="icon-btn">←</a>
+    <h1 class="admin-title" style="margin-bottom: 0;">{{ ui['keys'] }}: {{ plugin.title_ru }}</h1>
+</div>
+
+{% if new_key %}
+<div class="key-new">
+    <strong>{{ ui.new_key_title }}</strong>
+    <div class="key-new__value" id="new-key-value">{{ new_key }}</div>
+    <button type="button" class="btn btn--accent btn--sm" onclick="copyKey()">{{ ui['copy'] }}</button>
+</div>
+{% endif %}
+
+<div style="margin-bottom: 20px;">
+    <form method="post" action="/admin/plugins/{{ plugin.id }}/keys/create" class="form-card" style="max-width: 480px;">
+        <div class="form-field">
+            <label class="form-label">{{ ui.max_uses }}</label>
+            <input class="form-input" type="number" name="max_uses" min="0" value="0">
+            <span class="form-hint">{{ ui.max_uses_hint }}</span>
+        </div>
+        <div class="form-actions" style="margin-top: 14px;">
+            <button type="submit" class="btn btn--accent btn--sm">+ {{ ui.create_key }}</button>
+        </div>
+    </form>
+</div>
+
+<div class="table-wrap">
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>{{ ui.key }}</th>
+                <th>{{ ui.used }}</th>
+                <th>{{ ui.limit }}</th>
+                <th>{{ ui.status }}</th>
+                <th>{{ ui.actions }}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for k in keys %}
+            <tr>
+                <td class="num">{{ k.id }}</td>
+                <td class="num" style="max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted);">
+                    {{ k.key_hash[:16] }}…
+                </td>
+                <td class="num">{{ k.used_count }}</td>
+                <td class="num">{{ ui.unlimited if k.max_uses == 0 else k.max_uses }}</td>
+                <td>
+                    {% if k.active %}
+                    <span class="badge badge--free">{{ ui.active }}</span>
+                    {% else %}
+                    <span class="badge badge--hidden">{{ ui.disabled }}</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <div class="inline-actions">
+                        <form method="post" action="/admin/keys/{{ k.id }}/toggle" class="inline-form">
+                            <button type="submit" class="icon-btn" style="color: {{ 'var(--free)' if k.active else 'var(--muted)' }};" data-tip="{{ ui.disable_key if k.active else ui.enable_key }}">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><path d="M12 2v10"/></svg>
+                            </button>
+                        </form>
+                        <form method="post" action="/admin/keys/{{ k.id }}/delete" class="inline-form">
+                            <button type="submit" class="icon-btn" style="color: #EF4444;" data-tip="{{ ui.delete }}" data-confirm-title="{{ k.key_hash[:16] }}…">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6M14 11v6"/></svg>
+                            </button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" style="text-align: center; color: var(--muted); padding: 30px;">—</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function copyKey() {
+    var v = document.getElementById("new-key-value");
+    if (navigator.clipboard) { navigator.clipboard.writeText(v.textContent); }
+}
+</script>
+{% endblock %}

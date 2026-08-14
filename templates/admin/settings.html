@@ -1,0 +1,72 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}{{ ui.settings }} — Админ-панель{% endblock %}
+
+{% block content %}
+<h1 class="admin-title">{{ ui.settings }}</h1>
+
+<form method="post" action="/admin/settings" class="form-card" style="margin-bottom: 24px;">
+    <h2 class="admin-title admin-title--sm">{{ ui.site_name }}</h2>
+    <div class="form-grid">
+        <div class="form-field">
+            <label class="form-label">{{ ui.site_name }} (RU)</label>
+            <input class="form-input" type="text" name="site_name_ru" value="{{ settings.site_name_ru }}">
+        </div>
+        <div class="form-field">
+            <label class="form-label">{{ ui.site_name }} (EN)</label>
+            <input class="form-input" type="text" name="site_name_en" value="{{ settings.site_name_en }}">
+        </div>
+        <div class="form-field">
+            <label class="form-label">{{ ui.telegram_link }}</label>
+            <input class="form-input" type="text" name="telegram_link" value="{{ settings.telegram_link }}" placeholder="https://t.me/yourusername">
+        </div>
+        <div class="form-field">
+            <label class="form-label">{{ ui.email }}</label>
+            <input class="form-input" type="email" name="email" value="{{ settings.email }}">
+        </div>
+        <div class="form-field">
+            <label class="form-label">{{ ui.default_language }}</label>
+            <select class="form-select" name="default_language">
+                <option value="ru" {{ 'selected' if settings.default_language == 'ru' else '' }}>{{ ui.russian }}</option>
+                <option value="en" {{ 'selected' if settings.default_language == 'en' else '' }}>{{ ui.english }}</option>
+            </select>
+        </div>
+        <div class="form-field">
+            <label class="form-label">{{ ui.default_theme }}</label>
+            <select class="form-select" name="default_theme">
+                <option value="dark" {{ 'selected' if settings.default_theme == 'dark' else '' }}>{{ ui.dark }}</option>
+                <option value="light" {{ 'selected' if settings.default_theme == 'light' else '' }}>{{ ui.light }}</option>
+            </select>
+        </div>
+    </div>
+    <div class="form-actions">
+        <button type="submit" class="btn btn--accent">{{ ui.save }}</button>
+    </div>
+</form>
+
+<div class="form-card" style="margin-bottom: 24px;">
+    <h2 class="admin-title admin-title--sm">{{ ui.google_link }}</h2>
+    {% if google_linked %}
+    <div class="alert alert--ok">{{ ui.google_linked_status }} — {{ admin.google_email }}</div>
+    {% else %}
+    <div class="alert alert--error">{{ ui.google_not_linked_status }}</div>
+    {% endif %}
+    <a href="/admin/settings/link-google" class="btn btn--ghost">{{ ui.google_link }}</a>
+</div>
+
+<form method="post" action="/admin/settings/password" class="form-card">
+    <h2 class="admin-title admin-title--sm">{{ ui.change_password }}</h2>
+    <div class="form-grid">
+        <div class="form-field">
+            <label class="form-label">{{ ui.current_password }}</label>
+            <input class="form-input" type="password" name="current_password" required autocomplete="current-password">
+        </div>
+        <div class="form-field">
+            <label class="form-label">{{ ui.new_password }}</label>
+            <input class="form-input" type="password" name="new_password" required autocomplete="new-password">
+        </div>
+    </div>
+    <div class="form-actions">
+        <button type="submit" class="btn btn--accent">{{ ui.save }}</button>
+    </div>
+</form>
+{% endblock %}

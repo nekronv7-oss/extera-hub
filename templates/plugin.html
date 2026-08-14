@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}{{ plugin.title_ru if lang == 'ru' else plugin.title_en }} — {{ site_name }}{% endblock %}
+
+{% block content %}
+<section class="plugin container">
+    <div class="plugin__cover">
+        {% if plugin.cover_image %}
+        <img src="/cover/{{ plugin.id }}" alt="{{ plugin.title_ru if lang == 'ru' else plugin.title_en }}">
+        {% else %}
+        <span class="plugin__cover--empty">◇</span>
+        {% endif %}
+    </div>
+
+    <div>
+        {% if plugin.category %}
+        <a href="/catalog/{{ plugin.category.slug }}" class="cat-chip" style="margin-bottom: 14px;">{{ plugin.category.name_ru if lang == 'ru' else plugin.category.name_en }}</a>
+        {% endif %}
+
+        <h1 class="plugin__title">{{ plugin.title_ru if lang == 'ru' else plugin.title_en }}</h1>
+
+        <ul class="plugin__facts">
+            <li>{{ t('version') }}: <b>v{{ plugin.version }}</b></li>
+            {% if plugin.author %}<li>{{ t('author') }}: <b>{{ plugin.author }}</b></li>{% endif %}
+            <li>{{ t('downloads') }}: <b>↓ {{ plugin.download_count }}</b></li>
+        </ul>
+
+        {% if plugin.price > 0 %}
+        <div class="plugin__price plugin__price--paid">{{ plugin.price }} ₽</div>
+        {% else %}
+        <div class="plugin__price plugin__price--free">{{ t('free') }}</div>
+        {% endif %}
+
+        <div style="margin-top: 20px;">
+            {% if plugin.price > 0 %}
+                {% if settings.telegram_link %}
+                <a href="{{ settings.telegram_link }}" target="_blank" rel="noopener" class="btn btn--paid">{{ t('buy') }} — {{ t('write_telegram') }}</a>
+                {% else %}
+                <button class="btn btn--paid" disabled>{{ t('buy') }}</button>
+                {% endif %}
+                {% if plugin.is_protected %}
+                <button type="button" class="btn btn--ghost" id="key-toggle" style="margin-left: 8px;">{{ t('enter_key') }}</button>
+
+                <div class="key-panel" id="key-panel">
+                    <form action="/dl/{{ plugin.id }}" method="get">
+                        <div class="key-input">
+                            <input type="text" name="key" placeholder="{{ t('key_placeholder') }}" required>
+                            <button type="submit" class="btn btn--accent">{{ t('activate') }}</button>
+                        </div>
+                    </form>
+                </div>
+                {% endif %}
+            {% else %}
+                <a href="/dl/{{ plugin.id }}" class="btn btn--free btn--block" style="max-width: 260px;">{{ t('download') }}</a>
+            {% endif %}
+        </div>
+
+        {% if key_error %}
+        <div class="alert alert--error">{{ t('key_error') }}</div>
+        {% endif %}
+
+        <div class="plugin__desc">{{ plugin.description_ru if lang == 'ru' else plugin.description_en }}</div>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    var toggle = document.getElementById("key-toggle");
+    if (toggle) {
+        toggle.addEventListener("click", function () {
+            document.getElementById("key-panel").classList.toggle("key-panel--open");
+        });
+    }
+</script>
+{% endblock %}

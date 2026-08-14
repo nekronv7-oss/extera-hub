@@ -1,0 +1,29 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}{{ ui.dashboard }} — Админ-панель{% endblock %}
+
+{% block content %}
+<h1 class="admin-title">{{ ui.dashboard }}</h1>
+
+<div class="stats">
+    <div class="stat">
+        <div class="stat__num">{{ counts.plugins }}</div>
+        <div class="stat__label">{{ ui.total_plugins }}</div>
+    </div>
+    <div class="stat">
+        <div class="stat__num">{{ counts.categories }}</div>
+        <div class="stat__label">{{ ui.total_categories }}</div>
+    </div>
+    <div class="stat">
+        <div class="stat__num">{{ counts.faq }}</div>
+        <div class="stat__label">{{ ui.total_faq }}</div>
+    </div>
+    <div class="stat">
+        <div class="stat__num">{{ counts.downloads }}</div>
+        <div class="stat__label">{{ ui.total_downloads }}</div>
+    </div>
+</div>
+
+<div class="inline-actions">
+    <a href="/admin/plugins/new" class="btn btn--accent btn--sm">+ {{ ui.create }}</a>
+</div>
+{% endblock %}

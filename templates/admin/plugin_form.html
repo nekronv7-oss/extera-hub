@@ -1,0 +1,127 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}{{ ui.create if is_new else ui.edit }} — {{ ui.plugins }}{% endblock %}
+
+{% block content %}
+<div style="display: flex; align-items: center; gap: 14px; margin-bottom: 20px;">
+    <a href="/admin/plugins" class="icon-btn">←</a>
+    <h1 class="admin-title" style="margin-bottom: 0;">{{ ui.create if is_new else ui.edit }} {{ plugin.title_ru if plugin else '' }}</h1>
+</div>
+
+<form method="post"
+      action="{{ '/admin/plugins/create' if is_new else '/admin/plugins/' ~ plugin.id ~ '/update' }}"
+      enctype="multipart/form-data"
+      class="form-card form-card--wide">
+
+    <div class="form-grid">
+        <div class="form-field">
+            <label class="form-label">{{ ui.title }} (RU)</label>
+            <input class="form-input" type="text" name="title_ru" value="{{ plugin.title_ru if plugin else '' }}" required>
+        </div>
+        <div class="form-field">
+            <label class="form-label">{{ ui.title }} (EN)</label>
+            <input class="form-input" type="text" name="title_en" value="{{ plugin.title_en if plugin else '' }}" required>
+        </div>
+
+        <div class="form-field form-field--full">
+            <label class="form-label">{{ ui.description }} (RU)</label>
+            <textarea class="form-textarea" name="description_ru">{{ plugin.description_ru if plugin else '' }}</textarea>
+        </div>
+        <div class="form-field form-field--full">
+            <label class="form-label">{{ ui.description }} (EN)</label>
+            <textarea class="form-textarea" name="description_en">{{ plugin.description_en if plugin else '' }}</textarea>
+        </div>
+
+        <div class="form-field">
+            <label class="form-label">{{ ui.category }}</label>
+            <select class="form-select" name="category_id">
+                <option value="">— {{ ui.no_category }} —</option>
+                {% for cat in cats %}
+                <option value="{{ cat.id }}" {{ 'selected' if plugin and plugin.category_id == cat.id else '' }}>{{ cat.name_ru }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-field">
+            <label class="form-label">{{ ui.price }}</label>
+            <input class="form-input" type="number" name="price" min="0" value="{{ plugin.price if plugin else 0 }}">
+        </div>
+
+        <div class="form-field">
+            <label class="form-label">{{ ui.version }}</label>
+            <input class="form-input" type="text" name="version" value="{{ plugin.version if plugin else '1.0' }}">
+        </div>
+        <div class="form-field">
+            <label class="form-label">{{ ui.author }}</label>
+            <input class="form-input" type="text" name="author" value="{{ plugin.author if plugin else '' }}">
+        </div>
+
+        <div class="form-field">
+            <label class="form-label">{{ ui.cover }}</label>
+            <div class="form-file">
+                {% if plugin and plugin.cover_image %}
+                <span class="file-current">{{ plugin.cover_name }}</span>
+                {% endif %}
+                <label class="file-btn" for="cover-input">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg>
+                    <span>{{ ui.choose_file }}</span>
+                </label>
+                <input type="file" id="cover-input" name="cover" accept="image/*" class="file-input">
+                <span class="file-name"></span>
+                {% if plugin and plugin.cover_image %}
+                <label class="form-check"><input type="checkbox" name="remove_cover" value="true"> {{ ui.remove_cover }}</label>
+                {% endif %}
+            </div>
+        </div>
+        <div class="form-field">
+            <label class="form-label">{{ ui.download_file }}</label>
+            <div class="form-file">
+                {% if plugin and plugin.file %}
+                <span class="file-current">{{ plugin.file_name }} ({{ (plugin.file_size / 1024) | round(1) }} KB)</span>
+                {% endif %}
+                <label class="file-btn" for="file-input">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg>
+                    <span>{{ ui.choose_file }}</span>
+                </label>
+                <input type="file" id="file-input" name="file" class="file-input">
+                <span class="file-name"></span>
+                {% if plugin and plugin.file %}
+                <label class="form-check"><input type="checkbox" name="remove_file" value="true"> {{ ui.remove_file }}</label>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="form-field">
+            <label class="form-check">
+                <input type="checkbox" name="visible" value="true" {{ 'checked' if not plugin or plugin.visible else '' }}>
+                {{ ui.visible }}
+            </label>
+        </div>
+        <div class="form-field">
+            <label class="form-check">
+                <input type="checkbox" name="is_protected" value="true" {{ 'checked' if plugin and plugin.is_protected else '' }}>
+                {{ ui.protected }}
+            </label>
+            <span class="form-hint">{{ ui.protected_hint }}</span>
+        </div>
+    </div>
+
+    <div class="form-actions">
+        <button type="submit" class="btn btn--accent">{{ ui.save }}</button>
+        <a href="/admin/plugins" class="btn btn--ghost">{{ ui.cancel }}</a>
+        {% if not is_new and plugin.is_protected %}
+        <a href="/admin/plugins/{{ plugin.id }}/keys" class="btn btn--ghost">🔑 {{ ui['keys'] }}</a>
+        {% endif %}
+    </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.querySelectorAll('.file-input').forEach(function (input) {
+        input.addEventListener('change', function () {
+            var name = input.files && input.files[0] ? input.files[0].name : '';
+            var el = input.closest('.form-file').querySelector('.file-name');
+            if (el) el.textContent = name;
+        });
+    });
+</script>
+{% endblock %}

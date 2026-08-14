@@ -1,0 +1,81 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}{{ ui.faq }} — Админ-панель{% endblock %}
+
+{% block content %}
+<h1 class="admin-title">{{ ui.faq }}</h1>
+
+<div class="form-card" style="margin-bottom: 24px;">
+    <h2 class="admin-title admin-title--sm">+ {{ ui.create }}</h2>
+    <form method="post" action="/admin/faq/create" class="form-grid">
+        <div class="form-field">
+            <label class="form-label">{{ ui.question }} (RU)</label>
+            <input class="form-input" type="text" name="question_ru" required>
+        </div>
+        <div class="form-field">
+            <label class="form-label">{{ ui.question }} (EN)</label>
+            <input class="form-input" type="text" name="question_en" required>
+        </div>
+        <div class="form-field">
+            <label class="form-label">{{ ui.answer }} (RU)</label>
+            <textarea class="form-textarea" name="answer_ru"></textarea>
+        </div>
+        <div class="form-field">
+            <label class="form-label">{{ ui.answer }} (EN)</label>
+            <textarea class="form-textarea" name="answer_en"></textarea>
+        </div>
+        <div class="form-field">
+            <label class="form-label">{{ ui.order }}</label>
+            <input class="form-input" type="number" name="sort_order" value="0">
+        </div>
+        <div class="form-actions form-field--full" style="margin-top: 0; align-items: flex-end;">
+            <button type="submit" class="btn btn--accent">{{ ui.create }}</button>
+        </div>
+    </form>
+</div>
+
+<div class="table-wrap">
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>{{ ui.question }}</th>
+                <th>{{ ui.order }}</th>
+                <th>{{ ui.actions }}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr>
+                <td class="num">{{ item.id }}</td>
+                <td>
+                    <div class="title">{{ item.question_ru }}</div>
+                    <div style="font-size: 12px; color: var(--muted);">{{ item.question_en }}</div>
+                </td>
+                <td class="num">{{ item.sort_order }}</td>
+                <td>
+                    <div class="inline-actions">
+                        <details style="position: relative;">
+                            <summary class="icon-btn" style="list-style: none;">✎</summary>
+                            <form method="post" action="/admin/faq/{{ item.id }}/update"
+                                  style="position: absolute; right: 0; top: 34px; z-index: 10; width: 420px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-soft); padding: 14px; display: flex; flex-direction: column; gap: 10px;">
+                                <input class="form-input" type="text" name="question_ru" value="{{ item.question_ru }}" placeholder="Вопрос RU">
+                                <input class="form-input" type="text" name="question_en" value="{{ item.question_en }}" placeholder="Вопрос EN">
+                                <textarea class="form-textarea" name="answer_ru" placeholder="Ответ RU">{{ item.answer_ru }}</textarea>
+                                <textarea class="form-textarea" name="answer_en" placeholder="Ответ EN">{{ item.answer_en }}</textarea>
+                                <input class="form-input" type="number" name="sort_order" value="{{ item.sort_order }}">
+                                <button type="submit" class="btn btn--accent btn--sm">{{ ui.save }}</button>
+                            </form>
+                        </details>
+                        <form method="post" action="/admin/faq/{{ item.id }}/delete" class="inline-form">
+                            <button type="submit" class="icon-btn" style="color: #EF4444;" data-tip="{{ ui.delete }}" data-confirm-title="{{ item.question_ru }}">✕</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4" style="text-align: center; color: var(--muted); padding: 30px;">—</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

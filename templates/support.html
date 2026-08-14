@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}{{ site_name }} — {{ t('support') }}{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="section__head">
+            <h1 class="section__title">{{ t('support') }}</h1>
+        </div>
+
+        <div class="faq">
+            <h2 class="section__title" style="font-size: 18px; margin-bottom: 16px;">{{ t('faq_title') }}</h2>
+            {% if faq %}
+            {% for item in faq %}
+            <div class="faq__item">
+                <button type="button" class="faq__q">{{ item.question_ru if lang == 'ru' else item.question_en }}</button>
+                <div class="faq__a">{{ item.answer_ru if lang == 'ru' else item.answer_en }}</div>
+            </div>
+            {% endfor %}
+            {% else %}
+            <div class="empty">{{ t('no_faq') }}</div>
+            {% endif %}
+        </div>
+
+        <div class="contacts">
+            {% if settings.telegram_link %}
+            <div class="contact-card">
+                <div class="contact-card__label">Telegram</div>
+                <a href="{{ settings.telegram_link }}" target="_blank" rel="noopener" class="contact-card__value">@{{ settings.telegram_link.split('/')[-1] }}</a>
+            </div>
+            {% endif %}
+            {% if settings.email %}
+            <div class="contact-card">
+                <div class="contact-card__label">Email</div>
+                <a href="mailto:{{ settings.email }}" class="contact-card__value">{{ settings.email }}</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.querySelectorAll(".faq__q").forEach(function (q) {
+        q.addEventListener("click", function () {
+            var item = q.parentElement;
+            var wasOpen = item.classList.contains("faq__item--open");
+            document.querySelectorAll(".faq__item--open").forEach(function (o) { o.classList.remove("faq__item--open"); });
+            if (!wasOpen) item.classList.add("faq__item--open");
+        });
+    });
+</script>
+{% endblock %}

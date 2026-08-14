@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero">
+    <div class="container">
+        <div class="hero__eyebrow">Extera Hub / Plugins</div>
+        <h1 class="hero__title">{{ t('hero_title') }}</h1>
+        <p class="hero__subtitle">{{ t('hero_subtitle') }}</p>
+        <a href="/catalog" class="btn btn--accent">{{ t('browse') }} →</a>
+    </div>
+</section>
+
+{% if categories %}
+<section class="section">
+    <div class="container">
+        <div class="section__head">
+            <h2 class="section__title">{{ t('categories') }}</h2>
+        </div>
+        <div class="cats">
+            {% for cat in categories %}
+            <a href="/catalog/{{ cat.slug }}" class="cat-chip">
+                {{ cat.name_ru if lang == 'ru' else cat.name_en }}
+                <span class="cat-chip__count">{{ cat.plugins|selectattr('visible')|list|length }}</span>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<section class="section">
+    <div class="container">
+        <div class="section__head">
+            <h2 class="section__title">{{ t('latest') }}</h2>
+            <a href="/catalog" class="section__more">{{ t('catalog') }} →</a>
+        </div>
+        {% if latest %}
+        <div class="grid">
+            {% for p in latest %}
+            <a href="/plugin/{{ p.id }}" class="card">
+                <div class="card__cover">
+                    {% if p.cover_image %}
+                    <img src="/cover/{{ p.id }}" alt="{{ p.title_ru if lang == 'ru' else p.title_en }}">
+                    {% else %}
+                    <span class="card__cover--empty">◇</span>
+                    {% endif %}
+                </div>
+                <div class="card__body">
+                    <h3 class="card__title">{{ p.title_ru if lang == 'ru' else p.title_en }}</h3>
+                    <p class="card__desc">{{ (p.description_ru if lang == 'ru' else p.description_en) }}</p>
+                    <div class="card__foot">
+                        <span class="badge badge--version">v{{ p.version }}</span>
+                        {% if p.price > 0 %}
+                        <span class="badge badge--paid">{{ p.price }} ₽</span>
+                        {% else %}
+                        <span class="badge badge--free">{{ t('free') }}</span>
+                        {% endif %}
+                    </div>
+                    <div class="card__meta">
+                        <span class="card__dl">↓ {{ p.download_count }} {{ t('downloads') }}</span>
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty">{{ t('no_plugins') }}</div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

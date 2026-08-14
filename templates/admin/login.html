@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="{{ theme }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ ui.login_title }}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="/static/css/admin.css">
+</head>
+<body class="admin-body">
+    <div class="login-wrap">
+        <div class="login-card">
+            <h1 class="login-card__title">{{ ui.login_title }}</h1>
+            <div class="login-card__sub">{{ site_name | default('') }}</div>
+
+            {% if err %}<div class="alert alert--error">{{ err }}</div>{% endif %}
+
+            <form method="post" action="/admin/login">
+                <div class="form-field">
+                    <label class="form-label" for="username">{{ ui.username }}</label>
+                    <input class="form-input" type="text" id="username" name="username" required autocomplete="username">
+                </div>
+                <div class="form-field">
+                    <label class="form-label" for="password">{{ ui.password }}</label>
+                    <input class="form-input" type="password" id="password" name="password" required autocomplete="current-password">
+                </div>
+                <button type="submit" class="btn btn--accent btn--block">{{ ui.sign_in }}</button>
+            </form>
+
+            {% if google_url %}
+            <div class="divider">или</div>
+            <a href="{{ google_url }}" class="btn btn--ghost btn--block">{{ ui.sign_in_google }}</a>
+            {% endif %}
+
+            <div style="text-align: center; margin-top: 18px;">
+                <a href="/" style="font-size: 13px;">{{ ui.back_to_site }}</a>
+            </div>
+        </div>
+    </div>
+    <script src="/static/js/main.js"></script>
+</body>
+</html>

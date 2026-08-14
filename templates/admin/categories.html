@@ -1,0 +1,80 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}{{ ui.categories }} — Админ-панель{% endblock %}
+
+{% block content %}
+<h1 class="admin-title">{{ ui.categories }}</h1>
+
+<div class="form-card" style="margin-bottom: 24px;">
+    <h2 class="admin-title admin-title--sm">+ {{ ui.create }}</h2>
+    <form method="post" action="/admin/categories/create" class="form-grid">
+        <div class="form-field">
+            <label class="form-label">{{ ui.name }} (RU)</label>
+            <input class="form-input" type="text" name="name_ru" required>
+        </div>
+        <div class="form-field">
+            <label class="form-label">{{ ui.name }} (EN)</label>
+            <input class="form-input" type="text" name="name_en" required>
+        </div>
+        <div class="form-field">
+            <label class="form-label">{{ ui.slug }}</label>
+            <input class="form-input" type="text" name="slug" placeholder="themes">
+        </div>
+        <div class="form-field">
+            <label class="form-label">{{ ui.order }}</label>
+            <input class="form-input" type="number" name="sort_order" value="0">
+        </div>
+        <div class="form-actions form-field--full" style="margin-top: 0;">
+            <button type="submit" class="btn btn--accent">{{ ui.create }}</button>
+        </div>
+    </form>
+</div>
+
+<div class="table-wrap">
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>{{ ui.name }}</th>
+                <th>{{ ui.slug }}</th>
+                <th>{{ ui.order }}</th>
+                <th>{{ ui.plugins }}</th>
+                <th>{{ ui.actions }}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for cat in cats %}
+            <tr>
+                <td class="num">{{ cat.id }}</td>
+                <td>
+                    <div class="title">{{ cat.name_ru }}</div>
+                    <div style="font-size: 12px; color: var(--muted);">{{ cat.name_en }}</div>
+                </td>
+                <td class="num">{{ cat.slug }}</td>
+                <td class="num">{{ cat.sort_order }}</td>
+                <td class="num">{{ cat.plugins | length }}</td>
+                <td>
+                    <div class="inline-actions">
+                        <details style="position: relative;">
+                            <summary class="icon-btn" style="list-style: none;">✎</summary>
+                            <form method="post" action="/admin/categories/{{ cat.id }}/update"
+                                  style="position: absolute; right: 0; top: 34px; z-index: 10; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-soft); padding: 14px; width: 260px; display: flex; flex-direction: column; gap: 10px;">
+                                <input class="form-input" type="text" name="name_ru" value="{{ cat.name_ru }}" placeholder="RU">
+                                <input class="form-input" type="text" name="name_en" value="{{ cat.name_en }}" placeholder="EN">
+                                <input class="form-input" type="text" name="slug" value="{{ cat.slug }}">
+                                <input class="form-input" type="number" name="sort_order" value="{{ cat.sort_order }}">
+                                <button type="submit" class="btn btn--accent btn--sm">{{ ui.save }}</button>
+                            </form>
+                        </details>
+                        <form method="post" action="/admin/categories/{{ cat.id }}/delete" class="inline-form">
+                            <button type="submit" class="icon-btn" style="color: #EF4444;" data-tip="{{ ui.delete }}" data-confirm-title="{{ cat.name_ru }}">✕</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" style="text-align: center; color: var(--muted); padding: 30px;">—</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="{{ theme | default('dark') }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Админ-панель{% endblock %}</title>
+    <link rel="icon" type="image/png" href="/static/favicon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css?v=8">
+    <link rel="stylesheet" href="/static/css/admin.css?v=8">
+</head>
+<body class="admin-body">
+    {% if theme_cookie %}
+    <script>
+        (function () {
+            var t = "{{ theme_cookie }}";
+            if (t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t);
+        })();
+    </script>
+    {% endif %}
+
+    <nav class="admin-nav">
+        <div class="container admin-nav__inner">
+            <a href="/admin" class="admin-nav__brand">{{ ui.admin_panel }}</a>
+            <div class="admin-nav__links">
+                <a href="/admin" class="admin-nav__link {{ 'admin-nav__link--active' if active == 'dashboard' else '' }}">{{ ui.dashboard }}</a>
+                <a href="/admin/plugins" class="admin-nav__link {{ 'admin-nav__link--active' if active == 'plugins' else '' }}">{{ ui.plugins }}</a>
+                <a href="/admin/categories" class="admin-nav__link {{ 'admin-nav__link--active' if active == 'categories' else '' }}">{{ ui.categories }}</a>
+                <a href="/admin/faq" class="admin-nav__link {{ 'admin-nav__link--active' if active == 'faq' else '' }}">{{ ui.faq }}</a>
+                <a href="/admin/settings" class="admin-nav__link {{ 'admin-nav__link--active' if active == 'settings' else '' }}">{{ ui.settings }}</a>
+            </div>
+            <div class="admin-nav__spacer">
+                <a href="/" class="pill">{{ ui.back_to_site }}</a>
+                <form method="post" action="/admin/logout" class="inline-form">
+                    <button type="submit" class="pill pill--danger">{{ ui.logout }}</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <main class="admin-main">
+        <div class="container">
+            {% if msg %}<div class="alert alert--ok">{{ msg }}</div>{% endif %}
+            {% if err %}<div class="alert alert--error">{{ err }}</div>{% endif %}
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <div class="modal" id="confirm-modal" aria-hidden="true">
+        <div class="modal__overlay" data-confirm-close></div>
+        <div class="modal__box" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+            <div class="modal__icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            </div>
+            <h3 class="modal__title" id="confirm-modal-title">{{ ui.confirm_delete }}</h3>
+            <p class="modal__text" id="confirm-modal-text"></p>
+            <div class="modal__actions">
+                <button type="button" class="btn btn--ghost" data-confirm-close>{{ ui.cancel }}</button>
+                <button type="button" class="btn btn--danger-solid" data-confirm-ok>{{ ui.delete }}</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/main.js"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

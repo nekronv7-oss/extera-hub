@@ -1,0 +1,84 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}{{ ui.plugins }} — Админ-панель{% endblock %}
+
+{% block content %}
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; flex-wrap: wrap;">
+    <h1 class="admin-title" style="margin-bottom: 0;">{{ ui.plugins }}</h1>
+    <a href="/admin/plugins/new" class="btn btn--accent btn--sm">+ {{ ui.create }}</a>
+</div>
+
+<div class="table-wrap">
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>{{ ui.title }}</th>
+                <th>{{ ui.category }}</th>
+                <th>{{ ui.price }}</th>
+                <th>{{ ui.version }}</th>
+                <th>{{ ui.downloads }}</th>
+                <th>{{ ui.status }}</th>
+                <th>{{ ui.actions }}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in plugins %}
+            <tr>
+                <td class="num">{{ p.id }}</td>
+                <td>
+                    <div class="title">{{ p.title_ru }}</div>
+                    <div style="font-size: 12px; color: var(--muted);">{{ p.title_en }}</div>
+                </td>
+                <td>{{ p.category.name_ru if p.category else '—' }}</td>
+                <td class="num">{{ 'Бесплатно' if p.price == 0 else p.price ~ ' ₽' }}</td>
+                <td class="num">v{{ p.version }}</td>
+                <td class="num">{{ p.download_count }}</td>
+                <td>
+                    {% if p.visible %}
+                    <span class="badge badge--free">{{ ui.on_site }}</span>
+                    {% else %}
+                    <span class="badge badge--hidden">{{ ui.hidden }}</span>
+                    {% endif %}
+                    {% if p.is_protected %}
+                    <span class="badge badge--paid" style="margin-left: 4px;">{{ ui.protected }}</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <div class="inline-actions">
+                        <a href="/admin/plugins/{{ p.id }}/edit" class="icon-btn" data-tip="{{ ui.tt_edit }}">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+                        </a>
+                        <a href="/admin/plugins/{{ p.id }}/keys" class="icon-btn" data-tip="{{ ui.tt_keys }}">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>
+                        </a>
+                        <form method="post" action="/admin/plugins/{{ p.id }}/toggle" class="inline-form">
+                            <button type="submit" class="icon-btn" data-tip="{{ ui.tt_hide if p.visible else ui.tt_show }}">
+                                {% if p.visible %}
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-6.5 0-10-7-10-7a19.87 19.87 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c6.5 0 10 7 10 7a19.87 19.87 0 0 1-2.16 3.19"/><path d="m1 1 22 22"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/></svg>
+                                {% else %}
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                                {% endif %}
+                            </button>
+                        </form>
+                        {% if p.price > 0 %}
+                        <form method="post" action="/admin/plugins/{{ p.id }}/free" class="inline-form">
+                            <button type="submit" class="icon-btn" style="color: var(--free);" data-tip="{{ ui.tt_make_free }}">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><path d="M20.59 13.41 12 22 2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82Z"/><path d="M7 7h.01"/><path d="m3 3 18 18"/></svg>
+                            </button>
+                        </form>
+                        {% endif %}
+                        <form method="post" action="/admin/plugins/{{ p.id }}/delete" class="inline-form">
+                            <button type="submit" class="icon-btn" style="color: #EF4444;" data-tip="{{ ui.tt_delete }}" data-confirm-title="{{ p.title_ru }}">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6M14 11v6"/></svg>
+                            </button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="8" style="text-align: center; color: var(--muted); padding: 30px;">—</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
