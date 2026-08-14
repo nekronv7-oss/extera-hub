@@ -26,6 +26,15 @@ from ..storage import (
 router = APIRouter(prefix="/admin")
 
 
+def _optional_int(value: str | None) -> int | None:
+    if not value:
+        return None
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return None
+
+
 def admin_context(request: Request, db: Session, **extra) -> dict:
     from ..i18n import ADMIN_MSGS, ADMIN_UI
 
@@ -248,7 +257,7 @@ async def plugin_create(
     title_en: str = Form(...),
     description_ru: str = Form(""),
     description_en: str = Form(""),
-    category_id: int | None = Form(None),
+    category_id: str | None = Form(None),
     price: int = Form(0),
     version: str = Form("1.0"),
     author: str = Form(""),
@@ -264,7 +273,7 @@ async def plugin_create(
         title_en=title_en,
         description_ru=description_ru,
         description_en=description_en,
-        category_id=category_id or None,
+        category_id=_optional_int(category_id),
         price=price,
         version=version,
         author=author,
@@ -308,7 +317,7 @@ async def plugin_update(
     title_en: str = Form(...),
     description_ru: str = Form(""),
     description_en: str = Form(""),
-    category_id: int | None = Form(None),
+    category_id: str | None = Form(None),
     price: int = Form(0),
     version: str = Form("1.0"),
     author: str = Form(""),
@@ -329,7 +338,7 @@ async def plugin_update(
     plugin.title_en = title_en
     plugin.description_ru = description_ru
     plugin.description_en = description_en
-    plugin.category_id = category_id or None
+    plugin.category_id = _optional_int(category_id)
     plugin.price = price
     plugin.version = version
     plugin.author = author
