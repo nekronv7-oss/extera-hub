@@ -1,18 +1,48 @@
 from contextlib import asynccontextmanager
+import os
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from .auth import RedirectException
-from .database import Base, engine
+from .auth import RedirectException, hash_password
+from .database import Base, SessionLocal, engine
+from .models import AdminUser
 from .routers import admin, download, public
+
+
+def _ensure_admin() -> None:
+    username = os.environ.get("ADMIN_USERNAME")
+    password = os.environ.get("ADMIN_PASSWORD")
+    if not (username and password):
+        return
+    Base.metadata.create_all(bind=engine)
+    db = SessionLocal()
+    try:
+        user = (
+            db.query(AdminUser)
+            .filter(AdminUser.username == username)
+            .first()
+        )
+        if user:
+            user.password_hash = hash_password(password)
+        else:
+            db.add(
+                AdminUser(
+                    username=username,
+                    password_hash=hash_password(password),
+                )
+            )
+        db.commit()
+    finally:
+        db.close()
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     Base.metadata.create_all(bind=engine)
+    _ensure_admin()
     yield
 
 
