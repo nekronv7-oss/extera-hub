@@ -9,7 +9,12 @@
             <h1 class="section__title">{{ t('support') }}</h1>
         </div>
 
-        <div class="faq">
+        <div class="about">
+            <h2 class="section__title" style="font-size: 18px; margin-bottom: 12px;">{{ t('about_title') }}</h2>
+            <p style="color: var(--muted); line-height: 1.7; max-width: 720px;">{{ t('about_text') }}</p>
+        </div>
+
+        <div class="faq" style="margin-top: 28px;">
             <h2 class="section__title" style="font-size: 18px; margin-bottom: 16px;">{{ t('faq_title') }}</h2>
             {% if faq %}
             {% for item in faq %}
