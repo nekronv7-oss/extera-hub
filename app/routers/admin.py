@@ -290,7 +290,7 @@ async def plugin_create(
     if cover is not None and cover.filename:
         save_plugin_cover(plugin, cover.filename, await cover.read())
     if file is not None and file.filename:
-        save_plugin_file(plugin, file.filename, await file.read())
+        save_plugin_file(plugin, file.filename, file)
 
     db.commit()
     return redirect(msg="plugin_created", url=f"/admin/plugins/{plugin.id}/edit")
@@ -357,7 +357,7 @@ async def plugin_update(
     if remove_file:
         clear_plugin_file(plugin)
     elif file is not None and file.filename:
-        save_plugin_file(plugin, file.filename, await file.read())
+        save_plugin_file(plugin, file.filename, file)
 
     db.commit()
     return redirect(

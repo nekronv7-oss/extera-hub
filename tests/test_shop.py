@@ -1,6 +1,13 @@
+import io
+import os
+import shutil
+
+from starlette.datastructures import UploadFile
+
 from app.auth import hash_password
 from app.database import SessionLocal
 from app.models import Category, DownloadKey, Plugin
+from app import storage
 
 
 def make_plugin(
@@ -121,6 +128,41 @@ def test_plugin_page_visible(client):
     r = client.get(f"/plugin/{pid}")
     assert r.status_code == 200
     assert "Cool Plugin" in r.text
+
+
+def test_large_file_stored_on_disk(client, monkeypatch):
+    monkeypatch.setattr(storage, "MAX_DB_SIZE", 5)
+    db = SessionLocal()
+    pid = make_plugin(title="Big Plugin", free=True)
+    db.close()
+
+    data = b"BIG-PLUGIN-DATA" * 10
+    upload = UploadFile(file=io.BytesIO(data), filename="big.plugin")
+
+    db = SessionLocal()
+    plugin = db.get(Plugin, pid)
+    plugin.file = None
+    plugin.file_size = 0
+    storage.save_plugin_file(plugin, "big.plugin", upload)
+    db.commit()
+    in_db = plugin.file is not None
+    db.close()
+
+    assert in_db is False
+    path = storage.disk_path(pid)
+    assert os.path.exists(path)
+
+    r = client.get(f"/dl/{pid}")
+    assert r.status_code == 200
+    assert r.content == data
+
+    db = SessionLocal()
+    plugin = db.get(Plugin, pid)
+    storage.clear_plugin_file(plugin)
+    db.commit()
+    db.close()
+    assert not os.path.exists(path)
+    shutil.rmtree(storage.UPLOAD_DIR, ignore_errors=True)
 
 
 def test_pinned_plugins_sort_first(client):
